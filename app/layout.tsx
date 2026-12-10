@@ -51,8 +51,8 @@ export const metadata: Metadata = {
     description: defaultDescription,
   },
   robots: {
-    index: true,
-    follow: true,
+    index: false,
+    follow: false,
   },
 };
 
