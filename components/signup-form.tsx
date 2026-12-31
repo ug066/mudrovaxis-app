@@ -16,6 +16,7 @@ export default function SignupForm() {
   const [lastName, setLastName] = useState("");
   const [email, setEmail] = useState("");
   const [phone, setPhone] = useState("");
+  const [agreed, setAgreed] = useState(false);
   const [status, setStatus] = useState<"idle" | "loading" | "success" | "error">("idle");
   const [error, setError] = useState("");
   const phoneInputRef = useRef<HTMLInputElement>(null);
@@ -77,6 +78,10 @@ export default function SignupForm() {
     const phoneDigits = phone.replace(/\D/g, "");
     if (phoneDigits.length < 6 || phoneDigits.length > 15) {
       setError("Please enter a valid phone number.");
+      return;
+    }
+    if (!agreed) {
+      setError("Please agree to the Privacy Policy and Terms & Conditions first.");
       return;
     }
     setError("");
@@ -217,6 +222,26 @@ export default function SignupForm() {
                 />
               </div>
 
+              <label className="flex cursor-pointer items-start gap-3 text-sm text-slate-300">
+                <input
+                  type="checkbox"
+                  checked={agreed}
+                  onChange={(e) => setAgreed(e.target.checked)}
+                  className="mt-0.5 h-4 w-4 rounded border-line bg-surface accent-brand"
+                />
+                <span>
+                  I have read and agree to the{" "}
+                  <Link href="/privacy-policy/" className="font-semibold text-brand hover:underline">
+                    Privacy Policy
+                  </Link>{" "}
+                  and{" "}
+                  <Link href="/terms-and-conditions/" className="font-semibold text-brand hover:underline">
+                    Terms &amp; Conditions
+                  </Link>
+                  .
+                </span>
+              </label>
+
               {error ? (
                 <p className="rounded-xl border border-rose-400/30 bg-rose-400/10 px-4 py-3 text-sm text-rose-300">
                   {error}
@@ -226,6 +251,11 @@ export default function SignupForm() {
               <button type="submit" disabled={status === "loading"} className="btn-primary w-full disabled:cursor-wait disabled:opacity-60">
                 {status === "loading" ? "Sending..." : "Create My Free Account"}
               </button>
+
+              <p className="text-center text-xs leading-relaxed text-slate-500">
+                Trading involves risk. You can lose some or all of the money you put
+                in. Only trade with money you can afford to lose.
+              </p>
             </form>
           )}
 
