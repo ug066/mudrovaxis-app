@@ -15,7 +15,8 @@ export default function SignupForm() {
   const [firstName, setFirstName] = useState("");
   const [lastName, setLastName] = useState("");
   const [email, setEmail] = useState("");
-  const [phone, setPhone] = useState("");
+  // Phone is uncontrolled: intl-tel-input owns the input value, so React
+  // re-renders (e.g. toggling the consent checkbox) never clear it.
   const [agreed, setAgreed] = useState(false);
   const [status, setStatus] = useState<"idle" | "loading" | "success" | "error">("idle");
   const [error, setError] = useState("");
@@ -75,7 +76,8 @@ export default function SignupForm() {
       setError("Please enter a valid email address.");
       return;
     }
-    const phoneDigits = phone.replace(/\D/g, "");
+    const rawPhone = phoneInputRef.current?.value || "";
+    const phoneDigits = rawPhone.replace(/\D/g, "");
     if (phoneDigits.length < 6 || phoneDigits.length > 15) {
       setError("Please enter a valid phone number.");
       return;
@@ -88,7 +90,7 @@ export default function SignupForm() {
     setStatus("loading");
 
     // E.164 international number from intl-tel-input, raw value as fallback.
-    let phoneValue = phone.trim();
+    let phoneValue = rawPhone.trim();
     try {
       if (itiRef.current && itiRef.current.isValidNumber()) {
         phoneValue = itiRef.current.getNumber() || phoneValue;
@@ -214,8 +216,6 @@ export default function SignupForm() {
                   id="signup-phone"
                   type="tel"
                   required
-                  value={phone}
-                  onChange={(e) => setPhone(e.target.value)}
                   placeholder="+1 234 567 890"
                   autoComplete="tel"
                   className="w-full rounded-xl border border-line bg-surface px-4 py-3 text-sm text-white placeholder:text-slate-600 focus:border-brand focus:outline-none focus:ring-1 focus:ring-brand"
