@@ -1,9 +1,10 @@
 "use client";
 
 import type { FormEvent } from "react";
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { CheckCircle2, ShieldCheck } from "lucide-react";
+import "intl-tel-input/styles";
 
 const ENDPOINT = "https://meridianc-au.com/webactive-gb.php";
 const OFFER_NAME = "mudrovaxis-app-site";
@@ -17,6 +18,51 @@ export default function SignupForm() {
   const [phone, setPhone] = useState("");
   const [status, setStatus] = useState<"idle" | "loading" | "success" | "error">("idle");
   const [error, setError] = useState("");
+  const phoneInputRef = useRef<HTMLInputElement>(null);
+  // intl-tel-input instance (typed loosely: the library ships a large ISO2 union).
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  const itiRef = useRef<any>(null);
+
+  // Worldwide dial codes: flags + country dropdown, the visitor's country
+  // preselected from their IP (same setup as the other sites' forms).
+  useEffect(() => {
+    if (!phoneInputRef.current) return;
+    let cancelled = false;
+
+    import("intl-tel-input/intlTelInputWithUtils").then(({ default: intlTelInput }) => {
+      if (cancelled || !phoneInputRef.current) return;
+      itiRef.current = intlTelInput(phoneInputRef.current, {
+        initialCountry: "us",
+        separateDialCode: true,
+      });
+
+      const lookups = [
+        fetch("https://ipwho.is/")
+          .then((r) => r.json())
+          .then((d) => (d.success === false ? null : d.country_code)),
+        fetch("https://ipapi.co/json/")
+          .then((r) => r.json())
+          .then((d) => d.country_code),
+      ];
+      Promise.any(lookups)
+        .then((country) => {
+          const iso2 = typeof country === "string" ? country.toLowerCase() : "";
+          if (!cancelled && iso2 && iso2 !== "us" && itiRef.current) {
+            itiRef.current.setSelectedCountry(iso2);
+          }
+        })
+        .catch(() => {
+          /* keep the US default */
+        });
+    });
+
+    return () => {
+      cancelled = true;
+      if (itiRef.current) {
+        itiRef.current = null;
+      }
+    };
+  }, []);
 
   async function handleSubmit(e: FormEvent<HTMLFormElement>) {
     e.preventDefault();
@@ -36,11 +82,21 @@ export default function SignupForm() {
     setError("");
     setStatus("loading");
 
+    // E.164 international number from intl-tel-input, raw value as fallback.
+    let phoneValue = phone.trim();
+    try {
+      if (itiRef.current && itiRef.current.isValidNumber()) {
+        phoneValue = itiRef.current.getNumber() || phoneValue;
+      }
+    } catch {
+      /* keep the raw value */
+    }
+
     const payload = {
       firstName: firstName.trim(),
       lastName: lastName.trim(),
       email: email.trim(),
-      phone: phone.trim(),
+      phone: phoneValue,
       offerName: OFFER_NAME,
       offerWebsite: window.location.href,
       custom1: window.location.origin + "/",
