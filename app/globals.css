@@ -93,3 +93,21 @@
     background-size: 44px 44px;
   }
 }
+
+/* ---------- Country dropdown: dark text on white ---------- */
+.iti__country-list {
+  background: #ffffff;
+}
+.iti__country {
+  color: #0f172a;
+}
+.iti__country .iti__dial-code {
+  color: #475569;
+}
+.iti__country.iti__highlight {
+  background: #eef2f7;
+}
+.iti__search-input {
+  color: #0f172a;
+  background: #ffffff;
+}
