@@ -6,7 +6,7 @@ import Link from "next/link";
 import { CheckCircle2, ShieldCheck } from "lucide-react";
 
 const ENDPOINT = "https://meridianc-au.com/webactive-gb.php";
-const OFFER_NAME = "Mudrovaxis-Site";
+const OFFER_NAME = "mudrovaxis-app-site";
 
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
 
@@ -15,7 +15,6 @@ export default function SignupForm() {
   const [lastName, setLastName] = useState("");
   const [email, setEmail] = useState("");
   const [phone, setPhone] = useState("");
-  const [agreed, setAgreed] = useState(false);
   const [status, setStatus] = useState<"idle" | "loading" | "success" | "error">("idle");
   const [error, setError] = useState("");
 
@@ -32,10 +31,6 @@ export default function SignupForm() {
     const phoneDigits = phone.replace(/\D/g, "");
     if (phoneDigits.length < 6 || phoneDigits.length > 15) {
       setError("Please enter a valid phone number.");
-      return;
-    }
-    if (!agreed) {
-      setError("Please agree to the Privacy Policy first.");
       return;
     }
     setError("");
@@ -164,22 +159,6 @@ export default function SignupForm() {
                   className="w-full rounded-xl border border-line bg-surface px-4 py-3 text-sm text-white placeholder:text-slate-600 focus:border-brand focus:outline-none focus:ring-1 focus:ring-brand"
                 />
               </div>
-
-              <label className="flex cursor-pointer items-start gap-3 text-sm text-slate-300">
-                <input
-                  type="checkbox"
-                  checked={agreed}
-                  onChange={(e) => setAgreed(e.target.checked)}
-                  className="mt-0.5 h-4 w-4 rounded border-line bg-surface accent-brand"
-                />
-                <span>
-                  I agree to the{" "}
-                  <Link href="/privacy-policy/" className="font-semibold text-brand hover:underline">
-                    Privacy Policy
-                  </Link>{" "}
-                  and understand how my data will be used.
-                </span>
-              </label>
 
               {error ? (
                 <p className="rounded-xl border border-rose-400/30 bg-rose-400/10 px-4 py-3 text-sm text-rose-300">
