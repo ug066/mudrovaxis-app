@@ -248,7 +248,7 @@ export default function SignupForm() {
                 </p>
               ) : null}
 
-              <button type="submit" disabled={status === "loading"} className="btn-primary w-full disabled:cursor-wait disabled:opacity-60">
+              <button type="submit" disabled={status === "loading" || !agreed} className="btn-primary w-full disabled:cursor-wait disabled:opacity-60">
                 {status === "loading" ? "Sending..." : "Create My Free Account"}
               </button>
 
