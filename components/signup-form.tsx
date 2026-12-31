@@ -205,6 +205,7 @@ export default function SignupForm() {
                   Phone Number
                 </label>
                 <input
+                  ref={phoneInputRef}
                   id="signup-phone"
                   type="tel"
                   required
