@@ -21,6 +21,7 @@ import {
   Zap,
 } from "lucide-react";
 import SectionHeading from "@/components/section-heading";
+import SignupForm from "@/components/signup-form";
 import MarketDataPanel from "@/components/ticker";
 import FaqAccordion from "@/components/faq-accordion";
 import CtaSection from "@/components/cta-section";
@@ -672,6 +673,9 @@ export default function HomePage() {
           </div>
         </div>
       </section>
+
+      {/* Signup form before FAQs */}
+      <SignupForm />
 
       {/* FAQs */}
       <section id="faq" className="scroll-mt-24 border-t border-line px-4 py-20 sm:px-6 lg:px-8">
