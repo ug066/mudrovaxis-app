@@ -24,7 +24,6 @@ import SectionHeading from "@/components/section-heading";
 import SignupForm from "@/components/signup-form";
 import MarketDataPanel from "@/components/ticker";
 import FaqAccordion from "@/components/faq-accordion";
-import CtaSection from "@/components/cta-section";
 import Reviews from "@/components/reviews";
 import JsonLd from "@/components/json-ld";
 import { StepGrid } from "@/components/blocks";
@@ -692,15 +691,8 @@ export default function HomePage() {
         </div>
       </section>
 
-      {/* CTA */}
-      <CtaSection
-        title="Start Paper Trading Today"
-        text="Practice with virtual funds, test your strategies on historical data, and build your trading plan step by step. Your first trade does not have to be a real one."
-        primaryLabel="Start Paper Trading"
-        primaryHref="/signup"
-        secondaryLabel="Explore The AI Platform"
-        secondaryHref="/ai-trading-platform/"
-      />
+      {/* CTA (contact area): the standard signup form */}
+      <SignupForm />
     </>
   );
 }

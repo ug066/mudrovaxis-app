@@ -9,8 +9,8 @@ export const metadata: Metadata = {
     canonical: "/signup/",
   },
   robots: {
-    index: false,
-    follow: false,
+    index: true,
+    follow: true,
   },
 };
 
