@@ -497,6 +497,9 @@ export default function HomePage() {
             Start Paper Trading
             <ArrowRight className="h-4 w-4" />
           </Link>
+          <a href="https://vectorai360.com/" className="btn-ghost shrink-0">
+            Join Now
+          </a>
         </div>
       </div>
 
