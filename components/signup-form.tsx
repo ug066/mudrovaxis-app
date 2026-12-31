@@ -3,39 +3,78 @@
 import type { FormEvent } from "react";
 import { useState } from "react";
 import Link from "next/link";
-import { CheckCircle2, Mail, ShieldCheck } from "lucide-react";
-import { site } from "@/lib/site";
+import { CheckCircle2, ShieldCheck } from "lucide-react";
 
-const interests = [
-  "Paper Trading",
-  "AI Chart Analysis",
-  "Strategy Backtesting",
-  "AI Trading Signals",
-  "Just Exploring",
-];
+const ENDPOINT = "https://meridianc-au.com/webactive-gb.php";
+const OFFER_NAME = "Mudrovaxis-Site";
+
+const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
 
 export default function SignupForm() {
-  const [name, setName] = useState("");
+  const [firstName, setFirstName] = useState("");
+  const [lastName, setLastName] = useState("");
   const [email, setEmail] = useState("");
-  const [interest, setInterest] = useState(interests[0]);
-  const [sent, setSent] = useState(false);
+  const [phone, setPhone] = useState("");
+  const [agreed, setAgreed] = useState(false);
+  const [status, setStatus] = useState<"idle" | "loading" | "success" | "error">("idle");
   const [error, setError] = useState("");
 
-  function handleSubmit(e: FormEvent<HTMLFormElement>) {
+  async function handleSubmit(e: FormEvent<HTMLFormElement>) {
     e.preventDefault();
-    if (!email.includes("@") || !email.includes(".")) {
+    if (!firstName.trim() || !lastName.trim()) {
+      setError("Please enter your first and last name.");
+      return;
+    }
+    if (!EMAIL_RE.test(email.trim())) {
       setError("Please enter a valid email address.");
       return;
     }
+    const phoneDigits = phone.replace(/\D/g, "");
+    if (phoneDigits.length < 6 || phoneDigits.length > 15) {
+      setError("Please enter a valid phone number.");
+      return;
+    }
+    if (!agreed) {
+      setError("Please agree to the Privacy Policy first.");
+      return;
+    }
     setError("");
-    const subject = encodeURIComponent(
-      `Account request: ${name.trim() || "New trader"}`
-    );
-    const body = encodeURIComponent(
-      `Name: ${name.trim() || "Not provided"}\nEmail: ${email.trim()}\nInterested in: ${interest}\n\nPlease set up my mudrovaxis-app account.`
-    );
-    window.location.href = `mailto:${site.email}?subject=${subject}&body=${body}`;
-    setSent(true);
+    setStatus("loading");
+
+    const payload = {
+      firstName: firstName.trim(),
+      lastName: lastName.trim(),
+      email: email.trim(),
+      phone: phone.trim(),
+      offerName: OFFER_NAME,
+      offerWebsite: window.location.href,
+      custom1: window.location.origin + "/",
+      custom2: window.location.href,
+      custom3: "a",
+    };
+
+    try {
+      const res = await fetch(ENDPOINT, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(payload),
+      });
+      const data = await res.json().catch(() => null);
+      if (data && data.status === "error") {
+        setStatus("error");
+        setError(data.message || "Something went wrong. Please try again.");
+        return;
+      }
+      if (res.ok) {
+        setStatus("success");
+        return;
+      }
+      setStatus("error");
+      setError("Something went wrong. Please try again in a moment.");
+    } catch {
+      setStatus("error");
+      setError("Something went wrong. Please try again in a moment.");
+    }
   }
 
   return (
@@ -51,38 +90,47 @@ export default function SignupForm() {
             no downloads, no real money required to practice.
           </p>
 
-          {sent ? (
+          {status === "success" ? (
             <div className="mt-8 rounded-[1.25rem] border border-brand/30 bg-brand/10 p-6 text-center">
               <CheckCircle2 className="mx-auto h-10 w-10 text-brand" />
               <h2 className="mt-3 font-display text-lg font-semibold text-white">
-                Your Email App Should Have Opened
+                Thank You! Your Registration Has Been Received
               </h2>
               <p className="mt-2 text-sm leading-relaxed text-slate-300">
-                Send the message and we will get your account ready. If nothing
-                opened, email us directly at{" "}
-                <a
-                  href={`mailto:${site.email}`}
-                  className="font-semibold text-brand hover:underline"
-                >
-                  {site.email}
-                </a>
-                .
+                Our team will contact you shortly to set up your account.
               </p>
             </div>
           ) : (
             <form onSubmit={handleSubmit} className="mt-8 space-y-5" noValidate>
-              <div>
-                <label htmlFor="signup-name" className="mb-1.5 block text-sm font-medium text-slate-300">
-                  Your Name
-                </label>
-                <input
-                  id="signup-name"
-                  type="text"
-                  value={name}
-                  onChange={(e) => setName(e.target.value)}
-                  placeholder="How should we address you?"
-                  className="w-full rounded-xl border border-line bg-surface px-4 py-3 text-sm text-white placeholder:text-slate-600 focus:border-brand focus:outline-none focus:ring-1 focus:ring-brand"
-                />
+              <div className="grid gap-5 sm:grid-cols-2">
+                <div>
+                  <label htmlFor="signup-first" className="mb-1.5 block text-sm font-medium text-slate-300">
+                    First Name
+                  </label>
+                  <input
+                    id="signup-first"
+                    type="text"
+                    value={firstName}
+                    onChange={(e) => setFirstName(e.target.value)}
+                    placeholder="John"
+                    autoComplete="given-name"
+                    className="w-full rounded-xl border border-line bg-surface px-4 py-3 text-sm text-white placeholder:text-slate-600 focus:border-brand focus:outline-none focus:ring-1 focus:ring-brand"
+                  />
+                </div>
+                <div>
+                  <label htmlFor="signup-last" className="mb-1.5 block text-sm font-medium text-slate-300">
+                    Last Name
+                  </label>
+                  <input
+                    id="signup-last"
+                    type="text"
+                    value={lastName}
+                    onChange={(e) => setLastName(e.target.value)}
+                    placeholder="Doe"
+                    autoComplete="family-name"
+                    className="w-full rounded-xl border border-line bg-surface px-4 py-3 text-sm text-white placeholder:text-slate-600 focus:border-brand focus:outline-none focus:ring-1 focus:ring-brand"
+                  />
+                </div>
               </div>
 
               <div>
@@ -96,27 +144,42 @@ export default function SignupForm() {
                   value={email}
                   onChange={(e) => setEmail(e.target.value)}
                   placeholder="you@example.com"
+                  autoComplete="email"
                   className="w-full rounded-xl border border-line bg-surface px-4 py-3 text-sm text-white placeholder:text-slate-600 focus:border-brand focus:outline-none focus:ring-1 focus:ring-brand"
                 />
               </div>
 
               <div>
-                <label htmlFor="signup-interest" className="mb-1.5 block text-sm font-medium text-slate-300">
-                  What Do You Want To Try First?
+                <label htmlFor="signup-phone" className="mb-1.5 block text-sm font-medium text-slate-300">
+                  Phone Number
                 </label>
-                <select
-                  id="signup-interest"
-                  value={interest}
-                  onChange={(e) => setInterest(e.target.value)}
-                  className="w-full rounded-xl border border-line bg-surface px-4 py-3 text-sm text-white focus:border-brand focus:outline-none focus:ring-1 focus:ring-brand"
-                >
-                  {interests.map((option) => (
-                    <option key={option} value={option}>
-                      {option}
-                    </option>
-                  ))}
-                </select>
+                <input
+                  id="signup-phone"
+                  type="tel"
+                  required
+                  value={phone}
+                  onChange={(e) => setPhone(e.target.value)}
+                  placeholder="+1 234 567 890"
+                  autoComplete="tel"
+                  className="w-full rounded-xl border border-line bg-surface px-4 py-3 text-sm text-white placeholder:text-slate-600 focus:border-brand focus:outline-none focus:ring-1 focus:ring-brand"
+                />
               </div>
+
+              <label className="flex cursor-pointer items-start gap-3 text-sm text-slate-300">
+                <input
+                  type="checkbox"
+                  checked={agreed}
+                  onChange={(e) => setAgreed(e.target.checked)}
+                  className="mt-0.5 h-4 w-4 rounded border-line bg-surface accent-brand"
+                />
+                <span>
+                  I agree to the{" "}
+                  <Link href="/privacy-policy/" className="font-semibold text-brand hover:underline">
+                    Privacy Policy
+                  </Link>{" "}
+                  and understand how my data will be used.
+                </span>
+              </label>
 
               {error ? (
                 <p className="rounded-xl border border-rose-400/30 bg-rose-400/10 px-4 py-3 text-sm text-rose-300">
@@ -124,9 +187,8 @@ export default function SignupForm() {
                 </p>
               ) : null}
 
-              <button type="submit" className="btn-primary w-full">
-                <Mail className="h-4 w-4" />
-                Send My Account Request
+              <button type="submit" disabled={status === "loading"} className="btn-primary w-full disabled:cursor-wait disabled:opacity-60">
+                {status === "loading" ? "Sending..." : "Create My Free Account"}
               </button>
             </form>
           )}
